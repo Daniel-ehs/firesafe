@@ -1,0 +1,131 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    
+    function isMaster() {
+      let userDoc = /databases/$(database)/documents/users/$(request.auth.uid);
+      return isAuthenticated() && (
+        (exists(userDoc) && get(userDoc).data.role == 'master') || 
+        (request.auth.token.email == "Dani.dk.santos@gmail.com" && request.auth.token.email_verified == true)
+      );
+    }
+    
+    function isAdmin() {
+      let userDoc = /databases/$(database)/documents/users/$(request.auth.uid);
+      return isAuthenticated() && (
+        (exists(userDoc) && getUserData().role == 'admin') || 
+        isMaster()
+      );
+    }
+    
+    function isInspector() {
+      let userDoc = /databases/$(database)/documents/users/$(request.auth.uid);
+      return isAuthenticated() && (
+        (exists(userDoc) && getUserData().role == 'inspector') || 
+        isAdmin()
+      );
+    }
+    
+    function isViewer() {
+      let userDoc = /databases/$(database)/documents/users/$(request.auth.uid);
+      return isAuthenticated() && (
+        (exists(userDoc) && getUserData().role == 'viewer') || 
+        isInspector()
+      );
+    }
+    
+    function belongsToCompany(companyId) {
+      return isAuthenticated() && (
+        getUserData().companyId == companyId || 
+        (getUserData().companyIds != null && companyId in getUserData().companyIds)
+      );
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    // Companies
+    match /companies/{companyId} {
+      allow read: if isMaster() || (isViewer() && belongsToCompany(companyId));
+      allow create: if isAuthenticated(); // Allow any authenticated user to create a company (initial setup)
+      allow update, delete: if isMaster();
+    }
+
+    // Users
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      allow create: if isAuthenticated() && request.auth.uid == userId; // Allow user to create their own profile
+      allow update: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      allow delete: if isMaster();
+    }
+
+    // Extinguishers
+    match /extinguishers/{extinguisherId} {
+      allow read: if isMaster() || (isViewer() && belongsToCompany(resource.data.companyId));
+      allow create: if isInspector() && belongsToCompany(request.resource.data.companyId);
+      allow update: if isInspector() && belongsToCompany(resource.data.companyId);
+      allow delete: if isAdmin() && belongsToCompany(resource.data.companyId);
+    }
+
+    // Inspections
+    match /inspections/{inspectionId} {
+      allow read: if isMaster() || (isViewer() && belongsToCompany(resource.data.companyId));
+      allow create: if isInspector() && belongsToCompany(request.resource.data.companyId);
+      allow update: if isAdmin() && belongsToCompany(resource.data.companyId);
+      allow delete: if isAdmin() && belongsToCompany(resource.data.companyId);
+    }
+
+    // Emergency Lighting
+    match /lighting/{lightingId} {
+      allow read: if isMaster() || (isViewer() && belongsToCompany(resource.data.companyId));
+      allow create: if isInspector() && belongsToCompany(request.resource.data.companyId);
+      allow update: if isInspector() && belongsToCompany(resource.data.companyId);
+      allow delete: if isAdmin() && belongsToCompany(resource.data.companyId);
+    }
+
+    // Fire Hoses
+    match /hoses/{hoseId} {
+      allow read: if isMaster() || (isViewer() && belongsToCompany(resource.data.companyId));
+      allow create: if isInspector() && belongsToCompany(request.resource.data.companyId);
+      allow update: if isInspector() && belongsToCompany(resource.data.companyId);
+      allow delete: if isAdmin() && belongsToCompany(resource.data.companyId);
+    }
+
+    // First Aid Kits
+    match /first_aid_kits/{kitId} {
+      allow read: if isMaster() || (isViewer() && belongsToCompany(resource.data.companyId));
+      allow create: if isInspector() && belongsToCompany(request.resource.data.companyId);
+      allow update: if isInspector() && belongsToCompany(resource.data.companyId);
+      allow delete: if isAdmin() && belongsToCompany(resource.data.companyId);
+    }
+
+    // Branches
+    match /branches/{branchId} {
+      allow read: if isMaster() || (isViewer() && belongsToCompany(resource.data.companyId));
+      allow create, update, delete: if isAdmin() && belongsToCompany(request.resource.data.companyId);
+    }
+
+    // Sectors
+    match /sectors/{sectorId} {
+      allow read: if isMaster() || isViewer(); // Sectors are relatively public within the app
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Locations
+    match /locations/{locationId} {
+      allow read: if isMaster() || isViewer();
+      allow create, update, delete: if isAdmin();
+    }
+  }
+}

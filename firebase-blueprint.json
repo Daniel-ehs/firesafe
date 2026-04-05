@@ -1,0 +1,201 @@
+{
+  "entities": {
+    "Company": {
+      "title": "Empresa",
+      "description": "Dados da empresa cliente do sistema.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Nome da empresa" },
+        "cnpj": { "type": "string", "description": "CNPJ da empresa" },
+        "address": { "type": "string", "description": "Endereço da empresa" },
+        "createdAt": { "type": "number", "description": "Timestamp de criação" }
+      },
+      "required": ["name", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "Perfil do Usuário",
+      "description": "Dados do perfil do usuário no sistema.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "UID do Firebase Auth" },
+        "email": { "type": "string", "description": "E-mail do usuário" },
+        "displayName": { "type": "string", "description": "Nome de exibição" },
+        "role": { "type": "string", "enum": ["master", "admin", "user", "viewer"], "description": "Nível de acesso" },
+        "companyIds": { "type": "array", "description": "IDs das empresas vinculadas" },
+        "permissions": { "type": "object", "description": "Permissões específicas para o usuário" },
+        "createdAt": { "type": "number", "description": "Timestamp de criação" }
+      },
+      "required": ["uid", "email", "role", "companyIds", "createdAt"]
+    },
+    "Extinguisher": {
+      "title": "Extintor",
+      "description": "Dados do equipamento de combate a incêndio.",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "description": "ID da empresa proprietária" },
+        "branchId": { "type": "string", "description": "ID da filial" },
+        "sectorId": { "type": "string", "description": "ID do setor" },
+        "locationId": { "type": "string", "description": "ID do local" },
+        "branchName": { "type": "string", "description": "Nome da filial" },
+        "sectorName": { "type": "string", "description": "Nome do setor" },
+        "locationName": { "type": "string", "description": "Nome do local" },
+        "type": { "type": "string", "description": "Tipo de carga (ABC, BC, CO2, etc.)" },
+        "capacity": { "type": "string", "description": "Capacidade do extintor" },
+        "serialNumber": { "type": "string", "description": "Número de série" },
+        "manufacturingDate": { "type": "string", "description": "Data de fabricação" },
+        "location": { "type": "string", "description": "Localização física (legado/completa)" },
+        "qrCode": { "type": "string", "description": "Conteúdo do QR Code" },
+        "lastInspectionDate": { "type": "number", "description": "Data da última inspeção" },
+        "nextInspectionDate": { "type": "number", "description": "Data da próxima inspeção" },
+        "status": { "type": "string", "enum": ["active", "maintenance", "expired"], "description": "Status atual" },
+        "createdAt": { "type": "number", "description": "Timestamp de criação" }
+      },
+      "required": ["companyId", "type", "capacity", "serialNumber", "status", "createdAt"]
+    },
+    "Inspection": {
+      "title": "Inspeção",
+      "description": "Registro de inspeção de um equipamento.",
+      "type": "object",
+      "properties": {
+        "targetId": { "type": "string", "description": "ID do equipamento inspecionado" },
+        "targetType": { "type": "string", "enum": ["extinguisher", "lighting", "hose", "first_aid_kit"], "description": "Tipo do equipamento" },
+        "companyId": { "type": "string", "description": "ID da empresa" },
+        "inspectorId": { "type": "string", "description": "ID do usuário que realizou a inspeção" },
+        "date": { "type": "number", "description": "Data da inspeção" },
+        "level": { "type": "number", "enum": [1, 2, 3], "description": "Nível da inspeção" },
+        "itemsChecked": { "type": "object", "description": "Mapa de itens verificados" },
+        "observations": { "type": "string", "description": "Observações gerais" },
+        "status": { "type": "string", "enum": ["approved", "rejected", "maintenance_required"], "description": "Resultado da inspeção" }
+      },
+      "required": ["targetId", "targetType", "companyId", "inspectorId", "date", "status"]
+    },
+    "EmergencyLighting": {
+      "title": "Luminária de Emergência",
+      "description": "Dados da luminária de emergência.",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "description": "ID da empresa" },
+        "type": { "type": "string", "description": "Tipo da luminária" },
+        "location": { "type": "string", "description": "Localização" },
+        "status": { "type": "string", "enum": ["active", "maintenance", "failed"], "description": "Status atual" },
+        "lastTestDate": { "type": "number", "description": "Data do último teste" },
+        "nextTestDate": { "type": "number", "description": "Data do próximo teste" },
+        "qrCode": { "type": "string", "description": "Conteúdo do QR Code" },
+        "createdAt": { "type": "number", "description": "Timestamp de criação" }
+      },
+      "required": ["companyId", "type", "location", "status", "createdAt"]
+    },
+    "FireHose": {
+      "title": "Mangueira de Hidrante",
+      "description": "Dados da mangueira de hidrante.",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "description": "ID da empresa" },
+        "sector": { "type": "string", "description": "Setor" },
+        "location": { "type": "string", "description": "Localização" },
+        "type": { "type": "string", "description": "Tipo da mangueira" },
+        "size": { "type": "string", "description": "Tamanho" },
+        "diameter": { "type": "string", "description": "Diâmetro" },
+        "shelterItems": { "type": "object", "description": "Itens do abrigo" },
+        "status": { "type": "string", "enum": ["active", "maintenance", "expired"], "description": "Status atual" },
+        "lastInspectionDate": { "type": "number", "description": "Data da última inspeção" },
+        "nextInspectionDate": { "type": "number", "description": "Data da próxima inspeção" },
+        "qrCode": { "type": "string", "description": "Conteúdo do QR Code" },
+        "createdAt": { "type": "number", "description": "Timestamp de criação" }
+      },
+      "required": ["companyId", "sector", "location", "type", "size", "diameter", "status", "createdAt"]
+    },
+    "FirstAidKit": {
+      "title": "Kit de Primeiros Socorros",
+      "description": "Dados do kit de primeiros socorros.",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "description": "ID da empresa" },
+        "location": { "type": "string", "description": "Localização" },
+        "items": { "type": "array", "description": "Lista de itens no kit" },
+        "status": { "type": "string", "enum": ["complete", "incomplete", "expired"], "description": "Status atual" },
+        "lastInspectionDate": { "type": "number", "description": "Data da última inspeção" },
+        "nextInspectionDate": { "type": "number", "description": "Data da próxima inspeção" },
+        "qrCode": { "type": "string", "description": "Conteúdo do QR Code" },
+        "createdAt": { "type": "number", "description": "Timestamp de criação" }
+      },
+      "required": ["companyId", "location", "status", "createdAt"]
+    },
+    "Branch": {
+      "title": "Filial",
+      "description": "Filial de uma empresa.",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "description": "ID da empresa pai" },
+        "name": { "type": "string", "description": "Nome da filial" },
+        "address": { "type": "string", "description": "Endereço da filial" },
+        "createdAt": { "type": "number", "description": "Timestamp de criação" }
+      },
+      "required": ["companyId", "name", "createdAt"]
+    },
+    "Sector": {
+      "title": "Setor",
+      "description": "Setor dentro de uma filial.",
+      "type": "object",
+      "properties": {
+        "branchId": { "type": "string", "description": "ID da filial pai" },
+        "name": { "type": "string", "description": "Nome do setor" },
+        "createdAt": { "type": "number", "description": "Timestamp de criação" }
+      },
+      "required": ["branchId", "name", "createdAt"]
+    },
+    "Location": {
+      "title": "Local",
+      "description": "Local específico dentro de um setor.",
+      "type": "object",
+      "properties": {
+        "sectorId": { "type": "string", "description": "ID do setor pai" },
+        "name": { "type": "string", "description": "Nome do local" },
+        "createdAt": { "type": "number", "description": "Timestamp de criação" }
+      },
+      "required": ["sectorId", "name", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/companies/{companyId}": {
+      "schema": "Company",
+      "description": "Coleção de empresas."
+    },
+    "/branches/{branchId}": {
+      "schema": "Branch",
+      "description": "Coleção de filiais."
+    },
+    "/sectors/{sectorId}": {
+      "schema": "Sector",
+      "description": "Coleção de setores."
+    },
+    "/locations/{locationId}": {
+      "schema": "Location",
+      "description": "Coleção de locais."
+    },
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Coleção de perfis de usuários."
+    },
+    "/extinguishers/{extinguisherId}": {
+      "schema": "Extinguisher",
+      "description": "Coleção de extintores."
+    },
+    "/lighting/{lightingId}": {
+      "schema": "EmergencyLighting",
+      "description": "Coleção de luminárias."
+    },
+    "/hoses/{hoseId}": {
+      "schema": "FireHose",
+      "description": "Coleção de mangueiras."
+    },
+    "/first_aid_kits/{kitId}": {
+      "schema": "FirstAidKit",
+      "description": "Coleção de kits de primeiros socorros."
+    },
+    "/inspections/{inspectionId}": {
+      "schema": "Inspection",
+      "description": "Coleção de inspeções."
+    }
+  }
+}

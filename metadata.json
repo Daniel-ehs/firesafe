@@ -1,0 +1,5 @@
+{
+  "name": "FireSafe Manager",
+  "description": "Sistema completo para gerenciamento de equipamentos de combate a incêndio, incluindo extintores, inspeções, QR codes e multiempresas.",
+  "requestFramePermissions": []
+}
